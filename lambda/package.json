@@ -1,0 +1,15 @@
+{
+  "name": "the-pulse-lambda",
+  "version": "1.0.0",
+  "description": "Flight data ingestion Lambda for The Pulse",
+  "private": true,
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.600.0",
+    "@aws-sdk/lib-dynamodb":    "^3.600.0"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.140",
+    "@types/node":       "^20.0.0",
+    "typescript":        "~5.5.0"
+  }
+}

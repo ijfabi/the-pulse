@@ -1,0 +1,77 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# The Pulse — AppSync GraphQL Schema
+#
+# Data flow:
+#   Lambda publishes `publishFlightSnapshot` mutation (every 60s)
+#     → AppSync resolves via a None (passthrough) data source
+#     → All WebSocket subscribers on `onFlightSnapshot` receive the update
+#
+# Auth: API_KEY  (suitable for a public portfolio demo)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Core Types ────────────────────────────────────────────────────────────────
+
+type FlightState {
+  icao24:        ID!      # ICAO 24-bit transponder address (unique per aircraft)
+  callsign:      String   # ATC callsign  (e.g. "BAW123")
+  originCountry: String   # Country of aircraft registration
+  longitude:     Float    # WGS-84 decimal degrees  (-180 to 180)
+  latitude:      Float    # WGS-84 decimal degrees  (-90 to 90)
+  altitude:      Float    # Barometric altitude in metres
+  velocity:      Float    # Ground speed in m/s
+  heading:       Float    # True track angle in degrees (0–360)
+  onGround:      Boolean  # True when the aircraft is on the ground
+}
+
+type FlightSnapshot {
+  pk:        ID      # DynamoDB partition key ("LATEST")
+  timestamp: String  # ISO 8601 — when this snapshot was captured
+  count:     Int     # Total airborne flights globally at that moment
+  flights:   [FlightState] # Sampled subset (≤150 aircraft) for visualisation
+}
+
+# ── Input Types  (used by the Lambda when publishing) ─────────────────────────
+
+input FlightStateInput {
+  icao24:        ID!
+  callsign:      String
+  originCountry: String
+  longitude:     Float
+  latitude:      Float
+  altitude:      Float
+  velocity:      Float
+  heading:       Float
+  onGround:      Boolean
+}
+
+input FlightSnapshotInput {
+  timestamp: String!
+  count:     Int!
+  flights:   [FlightStateInput!]!
+}
+
+# ── Query ─────────────────────────────────────────────────────────────────────
+
+type Query {
+  # Reads the most recent snapshot from DynamoDB.
+  # Used by the frontend for the initial page load before the first subscription update.
+  getLatestSnapshot: FlightSnapshot
+}
+
+# ── Mutation ──────────────────────────────────────────────────────────────────
+
+type Mutation {
+  # Called by the ingestion Lambda every ~60 seconds.
+  # Resolved by a None (passthrough) data source — no DB write here.
+  # The act of calling this mutation automatically notifies all WebSocket subscribers.
+  publishFlightSnapshot(snapshot: FlightSnapshotInput!): FlightSnapshot
+}
+
+# ── Subscription ──────────────────────────────────────────────────────────────
+
+type Subscription {
+  # Frontend clients subscribe here and receive a push whenever
+  # `publishFlightSnapshot` is called by the Lambda.
+  onFlightSnapshot: FlightSnapshot
+    @aws_subscribe(mutations: ["publishFlightSnapshot"])
+}
