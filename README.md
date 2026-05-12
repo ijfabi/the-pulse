@@ -1,6 +1,6 @@
-# ✈ The Pulse — Real-Time Air Traffic Visualiser
+# ✈ The Pulse, A Real-Time Air Traffic Visualiser
 
-> A serverless, zero-cost real-time flight tracker built entirely on the **AWS Always Free Tier**.
+> A serverless, zero-cost real-time flight tracker built entirely on the AWS Free Tier.
 > Data flows from the OpenSky Network → AWS Lambda → DynamoDB → AppSync WebSockets → Next.js in under 2 seconds.
 
 ![Stack](https://img.shields.io/badge/AWS-Lambda%20%7C%20DynamoDB%20%7C%20AppSync-FF9900?logo=amazon-aws)
